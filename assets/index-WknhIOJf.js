@@ -24,34 +24,19 @@ function EmployeeSignatureCard({employeeData:d,onCopy:copy}){
  const vars={employee,title,email};
  const body={...employeeSignatureTemplate,fromName:employee,defaultFrom:email,signs:employeeSignatureTemplate.signs.map(sign=>({...sign,text:sign.text.replace(/\{\{(employee|title|email)\}\}/g,(_,key)=>escapeHtml(vars[key]))}))};
  const json=JSON.stringify(body,null,2);
- const url="https://api360.yandex.net/admin/v1/org/"+(d.orgId.trim()||"{orgId}")+"/mail/users/{{UID}}/settings/sender_info";
- const filename="signature-"+(d.nickname.trim()||"employee")+".json";
- const curl='curl -X POST "'+url+'" -H "Authorization: OAuth <TOKEN>" -H "Content-Type: application/json" --data-binary "@'+filename+'"';
- const ready=!!(d.firstName.trim()&&d.lastName.trim()&&title&&email&&d.orgId.trim());
- function download(){const link=document.createElement("a");const blobUrl=URL.createObjectURL(new Blob([json+"\n"],{type:"application/json;charset=utf-8"}));link.href=blobUrl;link.download=filename;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(blobUrl),1000);}
+ const ready=!!(d.firstName.trim()&&d.lastName.trim()&&title&&email);
  const btn=(label,action,disabled=false)=>b.jsx("button",{type:"button",className:"button button--secondary",onClick:action,disabled,children:label});
  return b.jsxs("section",{className:"mail-card signature-card",id:"employee-signature",style:{background:"#edf7f2",borderColor:"#b8d5c9"},children:[
  b.jsx("h2",{children:"Добавление подписи сотруднику"}),
- b.jsx("p",{style:{fontSize:"13px",margin:"8px 0"},children:"Данные заполняются из полей сотрудника. UID оставлен переменной {{UID}}."}),
+ b.jsx("p",{style:{fontSize:"13px",margin:"8px 0"},children:"Данные заполняются из полей сотрудника."}),
  b.jsxs("div",{className:"form-grid form-grid--two",children:[
  b.jsx(Et,{id:"signature-employee",label:"employee — имя и фамилия",value:employee,readOnly:true,onChange:()=>{}}),
  b.jsx(Et,{id:"signature-title",label:"title — должность",value:title,readOnly:true,onChange:()=>{}}),
- b.jsx(Et,{id:"signature-email",label:"email — рабочая почта",value:email,readOnly:true,onChange:()=>{}}),
- b.jsx(Et,{id:"signature-uid",label:"UID — переменная",value:"{{UID}}",readOnly:true,onChange:()=>{}})
+ b.jsx(Et,{id:"signature-email",label:"email — рабочая почта",value:email,readOnly:true,onChange:()=>{}})
  ]}),
  b.jsx("h3",{style:{margin:"14px 0 6px",fontSize:"15px"},children:"Предпросмотр подписи"}),
  b.jsx("div",{style:{background:"#fff",color:"#222",padding:"12px",border:"1px solid #cbd9d1",borderRadius:"8px",overflowWrap:"anywhere"},dangerouslySetInnerHTML:{__html:body.signs[0].text}}),
- b.jsx("h3",{style:{margin:"14px 0 6px",fontSize:"15px"},children:"Запрос к API"}),
- b.jsx("code",{style:{display:"block",fontSize:"12px",overflowWrap:"anywhere",marginBottom:"8px"},children:"POST "+url}),
- b.jsx("p",{style:{fontSize:"12px",margin:"4px 0"},children:"Authorization: OAuth <TOKEN> · Content-Type: application/json"}),
- b.jsx("p",{style:{fontSize:"12px",margin:"4px 0"},children:"Подставьте UID созданного сотрудника при отправке запроса. Форма не отправляет запрос автоматически."}),
- b.jsxs("div",{style:{display:"flex",flexWrap:"wrap",gap:"8px",margin:"10px 0"},children:[
- btn("Копировать JSON",()=>copy(json,"JSON подписи скопирован"),!ready),
- btn("Скачать JSON",download,!ready),
- btn("Копировать URL",()=>copy(url,"URL подписи скопирован")),
- btn("Копировать cURL",()=>copy(curl,"Команда cURL скопирована"),!ready)
- ]}),
- b.jsxs("details",{children:[b.jsx("summary",{children:"Готовый JSON подписи"}),b.jsx("pre",{style:{whiteSpace:"pre-wrap",overflowWrap:"anywhere",maxHeight:"280px",overflow:"auto",background:"#fff",padding:"10px",fontSize:"11px",borderRadius:"8px"},children:json})]})
+ b.jsx("div",{style:{marginTop:"12px"},children:btn("Копировать JSON",()=>copy(json,"JSON подписи скопирован"),!ready)})
  ]});
 }
 function Tv(){const[i,s]=_.useState(Kf),[o,f]=_.useState(xv),[d,m]=_.useState(()=>Ga({...Um(Kf,Dm()),orgId:Ev()},o)),[g,A]=_.useState(Kf),[S,p]=_.useState(!1),[M,R]=_.useState(""),L=_.useRef(null),w=_.useRef(null);_.useEffect(()=>{try{localStorage.setItem(yh,JSON.stringify(o))}catch{}},[o]),_.useEffect(()=>{try{localStorage.setItem(vh,d.orgId)}catch{}},[d.orgId]),_.useEffect(()=>{const C=w.current;C&&(C.style.height="auto",C.style.height=`${C.scrollHeight}px`)},[i]);const X=_.useMemo(()=>hv(d),[d]),B=X.length===0,q=!X.some(C=>C.field==="orgId"),J=_.useMemo(()=>Pf(d.position,o),[d.position,o]),ee=_.useMemo(()=>J?void 0:mh(d.position),[d.position,J]),k=i!==g,ye=_.useMemo(()=>pv(d),[d]),he=_.useMemo(()=>JSON.stringify(ye,null,2),[ye]),be=vv(d.nickname),I=yv(d.orgId),Me=`curl -X POST "${I}" -H "Authorization: OAuth <TOKEN>" -H "Content-Type: application/json" --data-binary "@${be}"`,Le=d.nickname&&d.domain?`${d.nickname}@${d.domain}`:"—",rt=_.useMemo(()=>[d.firstName.trim()?`Добрый день, ${d.firstName.trim()}!`:"Добрый день!","","Вам создан доступ к Яндекс 360.",Sv,`Логин: ${Le}`,`Пароль: ${d.password}`,...d.passwordChangeRequired?["","При первом входе система попросит сменить пароль."]:[]].join(`
